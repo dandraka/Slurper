@@ -33,7 +33,7 @@ public sealed class ToStringExpandoObject : DynamicObject, IEnumerable<ToStringE
     /// Gets a direct child by name: a node, or a list of nodes 
     /// if the name is a list name (e.g. "bookList").
     /// </summary>
-    public object this[string name]
+    public dynamic this[string name]
     {
         get
         {

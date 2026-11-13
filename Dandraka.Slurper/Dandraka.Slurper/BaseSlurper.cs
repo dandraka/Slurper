@@ -29,13 +29,18 @@ public abstract class BaseSlurper
     /// <returns>A dynamic object generated from the file's data.</returns>
     public dynamic ParseFile(string path)
     {
+        EnsureFileExists(path);
+
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return ParseStream(stream);
+    }
+
+    protected static void EnsureFileExists(string path)
+    {
         if (!File.Exists(path))
         {
             throw new FileNotFoundException($"File '{path}' was not found.");
         }
-
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        return ParseStream(stream);
     }
 
     /// <summary>
@@ -80,7 +85,7 @@ public abstract class BaseSlurper
             var items = group.ToList();
             if (items.Count == 1)
             {
-                parent.Members.Add(group.Key, CreateNode(items[0].Value, getChildren, getValue));
+                parent.Members.Add(group.Key, BuildNode(items[0].Value, getChildren, getValue));
             }
             else
             {
@@ -97,13 +102,16 @@ public abstract class BaseSlurper
                 }
                 foreach (var item in items)
                 {
-                    newList.Add(CreateNode(item.Value, getChildren, getValue));
+                    newList.Add(BuildNode(item.Value, getChildren, getValue));
                 }
             }
         }
     }
 
-    private ToStringExpandoObject CreateNode<TNode>(
+    /// <summary>
+    /// Builds a single node, with its value and descendants, without attaching it to a parent.
+    /// </summary>
+    protected ToStringExpandoObject BuildNode<TNode>(
         TNode node,
         Func<TNode, IEnumerable<KeyValuePair<string, TNode>>> getChildren,
         Func<TNode, string> getValue)
