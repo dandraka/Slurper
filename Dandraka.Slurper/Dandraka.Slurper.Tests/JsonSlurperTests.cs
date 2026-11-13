@@ -1,4 +1,5 @@
-﻿using System;
+﻿#pragma warning disable CS0618 // these tests cover the obsolete static API
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Xunit;

@@ -1,17 +1,93 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Dynamic;
+using System.Globalization;
 
 namespace Dandraka.Slurper;
 
+[Obsolete("No longer used; the node's text value is returned by ToString().")]
 public delegate string ToStringFunc();
 
-public sealed class ToStringExpandoObject : DynamicObject
+/// <summary>
+/// A node of a parsed document. Child nodes are available as dynamic properties, 
+/// by name through the string indexer, or by position through the int indexer and enumeration.
+/// </summary>
+public sealed class ToStringExpandoObject : DynamicObject, IEnumerable<ToStringExpandoObject>
 {
+    private const NumberStyles IntStyle = NumberStyles.Integer;
+    private const NumberStyles DecimalStyle = NumberStyles.Number;
+    private const NumberStyles DoubleStyle = NumberStyles.Float | NumberStyles.AllowThousands;
+
     public IDictionary<string, object> Members { get; private set; }
+
+    // Internal so that it doesn't hide a document node named "Value" from dynamic access.
+    internal string Value { get; set; }
 
     public ToStringExpandoObject()
     {
         this.Members = new Dictionary<string, object>();
+    }
+
+    /// <summary>
+    /// Gets a direct child by name: a node, or a list of nodes 
+    /// if the name is a list name (e.g. "bookList").
+    /// </summary>
+    public object this[string name]
+    {
+        get
+        {
+            if (this.Members.TryGetValue(name, out object member))
+            {
+                return member;
+            }
+            throw new KeyNotFoundException($"Member '{name}' was not found.");
+        }
+    }
+
+    /// <summary>
+    /// Gets a direct child by position. Nodes of a list are enumerated individually.
+    /// </summary>
+    public ToStringExpandoObject this[int index]
+    {
+        get
+        {
+            if (index >= 0)
+            {
+                int i = 0;
+                foreach (var child in this.GetChildren())
+                {
+                    if (i++ == index)
+                    {
+                        return child;
+                    }
+                }
+            }
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+    }
+
+    IEnumerator<ToStringExpandoObject> IEnumerable<ToStringExpandoObject>.GetEnumerator() => this.GetChildren().GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => this.GetChildren().GetEnumerator();
+
+    private IEnumerable<ToStringExpandoObject> GetChildren()
+    {
+        foreach (var member in this.Members.Values)
+        {
+            // check for a node first, as a node is itself enumerable
+            if (member is ToStringExpandoObject node)
+            {
+                yield return node;
+            }
+            else if (member is IEnumerable<ToStringExpandoObject> list)
+            {
+                foreach (var item in list)
+                {
+                    yield return item;
+                }
+            }
+        }
     }
 
     public override bool TryDeleteMember(DeleteMemberBinder binder)
@@ -43,7 +119,7 @@ public sealed class ToStringExpandoObject : DynamicObject
 
     public static implicit operator int? (ToStringExpandoObject e)
     {
-        if (int.TryParse(e.ToString(), out int b))
+        if (int.TryParse(e.ToString(), IntStyle, CultureInfo.InvariantCulture, out int b))
         {
             return b;
         }
@@ -52,7 +128,7 @@ public sealed class ToStringExpandoObject : DynamicObject
 
     public static implicit operator decimal? (ToStringExpandoObject e)
     {
-        if (decimal.TryParse(e.ToString(), out decimal b))
+        if (decimal.TryParse(e.ToString(), DecimalStyle, CultureInfo.InvariantCulture, out decimal b))
         {
             return b;
         }
@@ -61,7 +137,7 @@ public sealed class ToStringExpandoObject : DynamicObject
 
     public static implicit operator double? (ToStringExpandoObject e)
     {
-        if (double.TryParse(e.ToString(), out double b))
+        if (double.TryParse(e.ToString(), DoubleStyle, CultureInfo.InvariantCulture, out double b))
         {
             return b;
         }
@@ -108,16 +184,8 @@ public sealed class ToStringExpandoObject : DynamicObject
         throw new ValueConversionException(typeof(double), e);
     }
 
-    public override string ToString()
-    {
-        //see if we defined a ToString member
-        //if not, use the base implementation
-        object methodObj;
-        this.Members.TryGetValue("ToString", out methodObj);
-        ToStringFunc method = methodObj as ToStringFunc;
-        if (method == null)
-            return base.ToString();
-
-        return method();
-    }
+    /// <summary>
+    /// Returns the node's text value, or null if the node has none.
+    /// </summary>
+    public override string ToString() => this.Value;
 }
