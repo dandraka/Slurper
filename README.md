@@ -1,7 +1,12 @@
 # Slurper
-An XmlSlurper implementation in .Net, for Xml, Json, JSON Lines and CSV. The idea came from [Groovy's XmlSlurper](http://groovy-lang.org/processing-xml.html) which is hugely useful.
 
-What this does, is convert a piece of xml, e.g.
+## BIG NEWS IN VERSION 3.x !
+Apart from fixing a few bugs, Slurper 3.x adds JSONL and CSV support. For both of these formats, the files of which can be huge, processing is done using streaming to avoid memory overload.
+
+## Intro
+Slurper is an XmlSlurper implementation in .Net, for Xml, Json, JSON Lines and CSV. The idea came from [Groovy's XmlSlurper](http://groovy-lang.org/processing-xml.html) which is hugely useful.
+
+What this does, is convert a file such an xml:
 
 ```
 <card xmlns="http://businesscard.org">
@@ -13,7 +18,7 @@ What this does, is convert a piece of xml, e.g.
  </card>
 ```
 
-or json, e.g.
+or json:
 
 ```
 {
@@ -45,7 +50,6 @@ This is done ***without any need to declare the type***. Behind the scenes it us
 Under the Release tab you can find the binaries to download, but the ***recommended*** way is to use it as a nuget dependency. The nuget package is named Dandraka.Slurper, here: https://www.nuget.org/packages/Dandraka.Slurper .
 
 ## Usage:
-
 The library contains one parser class per format. All of them derive from ```BaseSlurper``` and have the same three methods: ```ParseFile(string path)```, ```ParseText(string text)``` and ```ParseStream(Stream stream)``` (the stream is left open).
 
 | Class | Format |
@@ -63,7 +67,6 @@ dynamic book = parser.ParseText(xml);
 The static classes ```XmlSlurper``` and ```JsonSlurper``` of previous versions still work but are obsolete; they just create a parser and use it. To migrate, replace ```XmlSlurper.ParseText(x)``` with ```new XmlSlurperParser().ParseText(x)``` and, for ```JsonSlurper```, with ```new JsonSlurperParser().ParseText(x)```.
 
 ### Options
-
 The parsers accept a ```SlurperOptions``` object (```XmlSlurperOptions``` for xml) in the constructor, so different settings can be used at the same time. It has:
 
 * ```ListSuffix```, default ```List```: the suffix of the list properties generated for repeated nodes (see below).
@@ -73,7 +76,6 @@ The parsers accept a ```SlurperOptions``` object (```XmlSlurperOptions``` for xm
 The (obsolete) static classes have a settable static ```ListSuffix``` property.
 
 ### Lists
-
 When encountering arrays or repeated nodes, a property is generated that is named as ```<commonName><ListSuffix>```. For example, parsing the following xml:
 
 ```
@@ -139,7 +141,6 @@ will return _Bagels, New York Style_ under ```jsonObj.Groceries.GroceriesList[1]
 If the value of ```ListSuffix``` is changed to, say, 'Catalogue' (```new JsonSlurperParser(new SlurperOptions { ListSuffix = "Catalogue" })```), the above object with be ```jsonObj.Groceries.GroceriesCatalogue[1].name```.
 
 ### Accessing nodes by name and position
-
 Besides dynamic properties, every node can be indexed and enumerated:
 
 ```
@@ -157,11 +158,9 @@ foreach (var child in catalog)   // all child nodes; elements first, then attrib
 A node is an ```IEnumerable<ToStringExpandoObject>```, so with a typed variable (```ToStringExpandoObject```) LINQ works too. A node's text is returned by ```ToString()```, which is null if the node has no text (e.g. it only contains other nodes).
 
 ### Values and conversions
-
 All values are text, with implicit conversion to string, bool?, int?, double?, decimal?, bool, int, double and decimal. Numbers are always parsed with the invariant culture (```44.95```, not ```44,95```), regardless of the culture of the machine.
 
 ## Examples:
-
 ```
 using Dandraka.Slurper;
 
