@@ -18,7 +18,7 @@ jobs:
           dotnet-version: 10.0.x
           
       - name: Restore dependencies
-        run: dotnet restore Dandraka.Slurper/Dandraka.Slurper.sln -c Release
+        run: dotnet restore Dandraka.Slurper/Dandraka.Slurper.sln 
         
       - name: Build
         run: dotnet build Dandraka.Slurper/Dandraka.Slurper.sln --no-restore -c Release
