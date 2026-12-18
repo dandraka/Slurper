@@ -18,13 +18,13 @@ jobs:
           dotnet-version: 10.0.x
           
       - name: Restore dependencies
-        run: dotnet restore Dandraka.Slurper/Dandraka.Slurper.sln
+        run: dotnet restore Dandraka.Slurper/Dandraka.Slurper.sln -c Release
         
       - name: Build
         run: dotnet build Dandraka.Slurper/Dandraka.Slurper.sln --no-restore -c Release
         
       - name: Test
-        run: dotnet test Dandraka.Slurper/Dandraka.Slurper.Tests/Dandraka.Slurper.Tests.csproj --no-build --verbosity normal           
+        run: dotnet test Dandraka.Slurper/Dandraka.Slurper.Tests/Dandraka.Slurper.Tests.csproj --no-build --verbosity normal -c Release           
 
       # Get a short-lived NuGet API key
       - name: NuGet login (OIDC → temp API key)
@@ -35,4 +35,4 @@ jobs:
     
       # Push the package
       - name: NuGet push
-        run: dotnet nuget push "./Dandraka.Slurper/Dandraka.Slurper/bin/Release/*.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "./Dandraka.Slurper/Dandraka.Slurper/bin/Release/*.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json -c Release
