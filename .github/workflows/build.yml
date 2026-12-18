@@ -1,6 +1,7 @@
 name: Build and test
 
 on: 
+  workflow_dispatch:
   push:
     branches:
       - 'main'
@@ -25,3 +26,8 @@ jobs:
       run: dotnet build Dandraka.Slurper/Dandraka.Slurper.sln --no-restore
     - name: Test
       run: dotnet test Dandraka.Slurper/Dandraka.Slurper.Tests/Dandraka.Slurper.Tests.csproj --no-build --verbosity normal
+
+    - name: List all files (troubleshooting)
+      if: true # easily enable/disable when needed
+      run: |
+        find ./ -type f          
