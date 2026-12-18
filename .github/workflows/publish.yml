@@ -11,6 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: 10.0.x
+          
+      - name: Restore dependencies
+        run: dotnet restore Dandraka.Slurper/Dandraka.Slurper.sln
+        
+      - name: Build
+        run: dotnet build Dandraka.Slurper/Dandraka.Slurper.sln --no-restore
+        
+      - name: Test
+        run: dotnet test Dandraka.Slurper/Dandraka.Slurper.Tests/Dandraka.Slurper.Tests.csproj --no-build --verbosity normal           
 
       # Get a short-lived NuGet API key
       - name: NuGet login (OIDC → temp API key)
