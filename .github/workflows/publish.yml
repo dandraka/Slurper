@@ -21,7 +21,7 @@ jobs:
         run: dotnet restore Dandraka.Slurper/Dandraka.Slurper.sln
         
       - name: Build
-        run: dotnet build Dandraka.Slurper/Dandraka.Slurper.sln --no-restore
+        run: dotnet build Dandraka.Slurper/Dandraka.Slurper.sln --no-restore -c Release
         
       - name: Test
         run: dotnet test Dandraka.Slurper/Dandraka.Slurper.Tests/Dandraka.Slurper.Tests.csproj --no-build --verbosity normal           
@@ -35,4 +35,4 @@ jobs:
     
       # Push the package
       - name: NuGet push
-        run: dotnet nuget push "bin/Release/*.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "./Dandraka.Slurper/Dandraka.Slurper/bin/Release/*.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
