@@ -13,13 +13,14 @@
     <RepositoryUrl>https://github.com/dandraka/Slurper/</RepositoryUrl>
     <Copyright>Copyright (c) 2017 Jim (Dimitrios) Andrakakis</Copyright>
     <PackageIcon>icon.png</PackageIcon>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <PackageReleaseNotes>Release 2.x is fully backwards compatible with all previous ones, the only change needed is to change the namespace from Dandraka.XmlUtilities to Dandraka.Slurper. 
     In addition to XmlSlurper, a JsonSlurper is now implemented. 
     Version 2.0.4 resolves the high severity CVE-2024-30105 security issue. 
     Version 2.0.5 resolves the high severity CVE-2024-43485 security issue.
     Version 2.0.6 was an upgrade from dotnet core 6 to 10.
     Version 3.0.0 adds instance-based parsers (XmlSlurperParser, JsonSlurperParser) with options, ParseStream, node indexers and enumeration, JSON Lines and CSV support with streaming; the static XmlSlurper and JsonSlurper are obsolete. See README for behavior changes.
+    Version 3.0.1 resolves high severity severities CVE-2026-136570 and CVE-2026-12814 by upgrading System.Text.Json to the latest version.
     </PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <PackageTags>xml json jsonl ndjson csv tsv parsing dynamic</PackageTags>
